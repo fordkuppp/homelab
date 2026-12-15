@@ -13,3 +13,8 @@ baseline_fail2ban: true
 baseline_fail2ban_bantime: "1h"
 baseline_fail2ban_findtime: "10m"
 baseline_fail2ban_maxretry: 5
+
+# Set on hosts with two NICs on the same subnet. By default Linux answers ARP
+# for any local IP on any interface ("ARP flux"), so the upstream router can
+# cache one NIC's IP against the other NIC's MAC and silently blackhole it.
+baseline_multihomed: false

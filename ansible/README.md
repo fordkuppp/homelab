@@ -80,6 +80,12 @@ both boxes; `--limit derp-bkk-01` or `--limit wings-1` narrows it. SSH stays on 
 `baseline_*` vars to change password/root policy or drop fail2ban, and restrict
 `:22` to the tailnet via the provider firewall if you want tailnet-only access.
 
+Hosts with two NICs on the same subnet set `baseline_multihomed: true` (the
+edge box does). That pins ARP replies to the NIC that owns each IP
+(`arp_ignore=1`, `arp_announce=2`). Without it, either NIC can answer for
+either IP, and the provider router may cache derper's IP against the wrong
+MAC. derper then goes dark from some networks but not others.
+
 ## tailscale-derp
 
 Turns the Bangkok `edge` VPS into a custom Tailscale **DERP relay**. The

@@ -22,6 +22,11 @@ derper_version: "v1.104.2" # current stable, looked up 2026-10-21; Renovate can 
 # layer4 listener), not here.
 derp_bind_ip: "117.18.125.44"
 
+# Both IPs sit on the same /24 on separate NICs (.44 eth0, .45 eth1). Without
+# this, eth1 answered ARP for .44 and the provider router blackholed derper
+# from some networks (2026-12-15).
+baseline_multihomed: true
+
 # The gateway reaches homelab services over the tailnet, so accept the homelab
 # subnet routes on this node (overrides the relay role's default of false).
 tailscale_accept_routes: true

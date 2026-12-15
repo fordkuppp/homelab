@@ -75,3 +75,19 @@
     enabled: true
     state: started
   when: baseline_fail2ban
+
+# --- Multi-homed ARP (see baseline_multihomed) ---
+# arp_ignore=1: answer ARP only on the NIC that owns the asked-for IP.
+# arp_announce=2: source ARP requests from the outgoing NIC's own IP.
+- name: Pin ARP replies to the owning NIC on a multi-homed host
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/99-multihome-arp.conf
+    reload: true
+  loop:
+    - { name: net.ipv4.conf.all.arp_ignore, value: "1" }
+    - { name: net.ipv4.conf.all.arp_announce, value: "2" }
+  loop_control:
+    label: "{{ item.name }}={{ item.value }}"
+  when: baseline_multihomed
