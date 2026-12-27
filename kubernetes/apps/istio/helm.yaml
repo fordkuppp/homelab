@@ -87,6 +87,17 @@ spec:
     global:
       platform: k3s
       hub: docker.io/istio
+    # Close the boot race: k3s rewrites its flannel conflist on every start,
+    # dropping istio-cni from the chain until the agent re-inserts it. Pods
+    # sandboxed in that window run un-enrolled ("can't find netns" on
+    # reconcile) and every waypoint hop to them fails with 503 UF,URX.
+    # An Istio-owned 02-istio-cni.conflist survives k3s restarts, so the
+    # plugin is always in the chain and fails closed until the agent is up.
+    istioOwnedCNIConfig: true
+    ambient:
+      # k3s's apiserver comes up late; retry the ambient check instead of
+      # failing open when the plugin can't look the pod up.
+      enableAmbientDetectionRetry: true
 ---
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
